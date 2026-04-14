@@ -47,8 +47,6 @@ export class AuthService {
     const email = dto.email.trim().toLowerCase();
 
     const existing = await this.usersService.findByEmail(email);
-    console.log('existing');
-    console.log(existing);
     if (existing) {
       throw new AppException('AUTH_LOGIN_FAILED', HttpStatus.UNAUTHORIZED);
     }
