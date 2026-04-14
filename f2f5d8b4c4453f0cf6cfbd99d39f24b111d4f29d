@@ -1,0 +1,100 @@
+src/auth/auth.service.ts
+  d6400e4d2caa9321 374-379
+  b201408feeabe871 52,57-61
+  01938b7e60292c32 5,142,176-178,306,359,371-373,381-383
+src/users/users.service.ts
+  b201408feeabe871 1,4-8,15-16,91-149
+src/projects/projects.module.ts
+  03bbbda51754139c 3-4,11-15
+src/common/filters/http-exception.filter.ts
+  d6400e4d2caa9321 46-47
+src/users/users.module.ts
+  b201408feeabe871 3,7,11-14,16
+src/users/users.controller.ts
+  b201408feeabe871 1-34
+src/common/i18n/messages.ts
+  b201408feeabe871 14,16,48,50,84,86,120,122
+  d6400e4d2caa9321 5,8-10,30,38,41-44,65-66,73,76-80,101-102,109,112-116,138-139
+src/task-comments/schemas/task-comment.schema.ts
+  01938b7e60292c32 2-4,10-11,13-14
+src/task-comments/task-comments.service.ts
+  01938b7e60292c32 23-24,27-28,36-37,40-42,53-55,60-65,79-81,86-91,104-106,117-122,134,141
+  03bbbda51754139c 107-112
+  d6400e4d2caa9321 136-138
+src/tasks/tasks.service.ts
+  d6400e4d2caa9321 107-111,270-274,598-602,692-694
+  03bbbda51754139c 3,8-11,41-42,500-509,511-519,521-524,526,528-534,536-547,549-558,581-589,591-597,603-604,648-650,652-653,657,660-674,676,678-679,681-684,686
+  01938b7e60292c32 47-52,60-62,84-86,116-123,127-128,174-175,187-188,278,280,294,368-369,372,381,392,398,400,409,420-422,446-448,451,460,474-476,483,497-498,510,520,525,527,535,548,565-566,569,578,590,608,629-631,635-637,651,654-656,658-659,675,677,680,687,690,697
+src/tasks/schemas/task.schema.ts
+  03bbbda51754139c 66
+  01938b7e60292c32 2,5-6,23-24,26-32,34-35
+src/tasks/tasks.module.ts
+  03bbbda51754139c 5,15
+src/projects/projects.service.ts
+  01938b7e60292c32 30,32,50,56,81-82,85,100-101,105,119-120,132,143,148,152,160,170,188-189,198,215-216,219,229,236
+  03bbbda51754139c 3,5-9,20-23,122-131,133-142,144-147,149-151,153-159,161-169,171-181,191-195,213,220
+  d6400e4d2caa9321 231-233
+src/projects/schemas/project.schema.ts
+  01938b7e60292c32 2,4,10-11
+src/auth/schemas/user-session.schema.ts
+  01938b7e60292c32 2-3,12-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.2.8",
+  "base_commit_sha": "f2f5d8b4c4453f0cf6cfbd99d39f24b111d4f29d",
+  "prompts": {
+    "01938b7e60292c32": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "2a205166-680b-4de7-99aa-eaac9dd2af8f",
+        "model": "default"
+      },
+      "human_author": "AndriiHavrylov",
+      "messages": [],
+      "total_additions": 194,
+      "total_deletions": 108,
+      "accepted_lines": 188,
+      "overriden_lines": 1
+    },
+    "03bbbda51754139c": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "bbaa6072-7698-4345-9ade-be34f4227d90",
+        "model": "default"
+      },
+      "human_author": "AndriiHavrylov",
+      "messages": [],
+      "total_additions": 275,
+      "total_deletions": 49,
+      "accepted_lines": 198,
+      "overriden_lines": 0
+    },
+    "b201408feeabe871": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "c0455791-03ae-4cb7-bc7b-b25337248d3d",
+        "model": "default"
+      },
+      "human_author": "AndriiHavrylov",
+      "messages": [],
+      "total_additions": 123,
+      "total_deletions": 18,
+      "accepted_lines": 123,
+      "overriden_lines": 0
+    },
+    "d6400e4d2caa9321": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "07eaacd7-c4b6-4936-b34f-d1bb8d62ea86",
+        "model": "default"
+      },
+      "human_author": "AndriiHavrylov",
+      "messages": [],
+      "total_additions": 57,
+      "total_deletions": 19,
+      "accepted_lines": 60,
+      "overriden_lines": 0
+    }
+  }
+}
