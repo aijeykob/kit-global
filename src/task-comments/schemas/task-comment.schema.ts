@@ -1,15 +1,17 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { HydratedDocument } from 'mongoose';
+import { HydratedDocument, Types } from 'mongoose';
+import { Task } from '../../tasks/schemas/task.schema';
+import { User } from '../../users/schemas/user.schema';
 
 export type TaskCommentDocument = HydratedDocument<TaskComment>;
 
 @Schema({ timestamps: true, collection: 'task_comments' })
 export class TaskComment {
-  @Prop({ required: true, index: true })
-  ownerId: string;
+  @Prop({ type: Types.ObjectId, ref: User.name, required: true, index: true })
+  ownerId: Types.ObjectId;
 
-  @Prop({ required: true, index: true })
-  taskId: string;
+  @Prop({ type: Types.ObjectId, ref: Task.name, required: true, index: true })
+  taskId: Types.ObjectId;
 
   @Prop({ required: true, trim: true })
   content: string;

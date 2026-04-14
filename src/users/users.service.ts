@@ -1,12 +1,19 @@
-import { Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
+import { AppException } from '../common/exceptions/app.exception';
+import {
+  UserSession,
+  UserSessionDocument,
+} from '../auth/schemas/user-session.schema';
 import { User, UserDocument } from './schemas/user.schema';
 
 @Injectable()
 export class UsersService {
   constructor(
     @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
+    @InjectModel(UserSession.name)
+    private readonly userSessionModel: Model<UserSessionDocument>,
   ) {}
 
   async findByEmail(email: string): Promise<UserDocument | null> {
@@ -80,5 +87,65 @@ export class UsersService {
         },
       },
     );
+  }
+
+  async softDeleteByAdmin(userId: string): Promise<{ key: string }> {
+    const userObjectId = this.toObjectId(userId);
+
+    const user = await this.userModel.findById(userObjectId).lean().exec();
+    if (!user) {
+      throw new AppException('AUTH_USER_NOT_FOUND', HttpStatus.NOT_FOUND);
+    }
+
+    if (user.role === 'admin') {
+      throw new AppException('COMMON_FORBIDDEN', HttpStatus.FORBIDDEN);
+    }
+
+    if (user.isDeleted) {
+      return { key: 'AUTH_USER_DELETED' };
+    }
+
+    await Promise.all([
+      this.userModel
+        .updateOne(
+          { _id: userObjectId, isDeleted: false },
+          { $set: { isDeleted: true, deletedAt: new Date() } },
+        )
+        .exec(),
+      this.userSessionModel.deleteOne({ userId: userObjectId }).exec(),
+    ]);
+
+    return { key: 'AUTH_USER_DELETED' };
+  }
+
+  async restoreByAdmin(userId: string): Promise<{ key: string }> {
+    const userObjectId = this.toObjectId(userId);
+
+    const updated = await this.userModel
+      .updateOne(
+        { _id: userObjectId, isDeleted: true },
+        { $set: { isDeleted: false, deletedAt: null } },
+      )
+      .exec();
+
+    if (updated.matchedCount === 0) {
+      const exists = await this.userModel.exists({ _id: userObjectId });
+      if (!exists) {
+        throw new AppException('AUTH_USER_NOT_FOUND', HttpStatus.NOT_FOUND);
+      }
+      return { key: 'AUTH_USER_RESTORED' };
+    }
+
+    return { key: 'AUTH_USER_RESTORED' };
+  }
+
+  private toObjectId(id: string): Types.ObjectId {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new AppException('VALIDATION_INVALID_OBJECT_ID', HttpStatus.BAD_REQUEST, {
+        field: 'id',
+        value: id,
+      });
+    }
+    return new Types.ObjectId(id);
   }
 }

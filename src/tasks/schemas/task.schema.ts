@@ -1,7 +1,9 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { HydratedDocument } from 'mongoose';
+import { HydratedDocument, Types } from 'mongoose';
 import { TaskStatus } from '../../common/enums/task-status.enum';
 import { TaskTag } from '../../common/enums/task-tag.enum';
+import { Project } from '../../projects/schemas/project.schema';
+import { User } from '../../users/schemas/user.schema';
 
 export type TaskDocument = HydratedDocument<Task>;
 
@@ -18,14 +20,19 @@ const TaskLocationSchema = SchemaFactory.createForClass(TaskLocation);
 
 @Schema({ timestamps: true, collection: 'tasks' })
 export class Task {
-  @Prop({ required: true, index: true })
-  ownerId: string;
+  @Prop({ type: Types.ObjectId, ref: User.name, required: true, index: true })
+  ownerId: Types.ObjectId;
 
-  @Prop({ required: true, index: true })
-  projectId: string;
+  @Prop({
+    type: Types.ObjectId,
+    ref: Project.name,
+    required: true,
+    index: true,
+  })
+  projectId: Types.ObjectId;
 
-  @Prop({ type: String, default: null, index: true })
-  parentTaskId?: string | null;
+  @Prop({ type: Types.ObjectId, ref: Task.name, default: null, index: true })
+  parentTaskId?: Types.ObjectId | null;
 
   @Prop({ required: true, trim: true })
   title: string;
@@ -56,5 +63,6 @@ export const TaskSchema = SchemaFactory.createForClass(Task);
 
 TaskSchema.index({ ownerId: 1, projectId: 1, isDeleted: 1, status: 1 });
 TaskSchema.index({ ownerId: 1, projectId: 1, tags: 1 });
+TaskSchema.index({ ownerId: 1, projectId: 1, parentTaskId: 1, isDeleted: 1 });
 TaskSchema.index({ title: 'text', description: 'text' });
 TaskSchema.index({ location: '2dsphere' });

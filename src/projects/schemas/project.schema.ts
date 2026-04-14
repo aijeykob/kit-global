@@ -1,13 +1,14 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { HydratedDocument } from 'mongoose';
+import { HydratedDocument, Types } from 'mongoose';
 import { ProjectStatus } from '../../common/enums/project-status.enum';
+import { User } from '../../users/schemas/user.schema';
 
 export type ProjectDocument = HydratedDocument<Project>;
 
 @Schema({ timestamps: true, collection: 'projects' })
 export class Project {
-  @Prop({ required: true, index: true })
-  ownerId: string;
+  @Prop({ type: Types.ObjectId, ref: User.name, required: true, index: true })
+  ownerId: Types.ObjectId;
 
   @Prop({ required: true, trim: true })
   name: string;

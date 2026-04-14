@@ -2,7 +2,7 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
 import { JwtService } from '@nestjs/jwt';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import * as bcrypt from 'bcrypt';
 import { AppException } from '../common/exceptions/app.exception';
 import { JwtPayload } from '../common/interfaces/jwt-payload.interface';
@@ -47,26 +47,18 @@ export class AuthService {
     const email = dto.email.trim().toLowerCase();
 
     const existing = await this.usersService.findByEmail(email);
-    if (existing && !existing.isDeleted) {
+    console.log('existing');
+    console.log(existing);
+    if (existing) {
       throw new AppException('AUTH_LOGIN_FAILED', HttpStatus.UNAUTHORIZED);
     }
 
     const passwordHash = await bcrypt.hash(dto.password, 12);
-
-    const user = existing
-      ? existing
-      : await this.usersService.createUser({
-          email,
-          passwordHash,
-          role: 'user',
-        });
-
-    if (existing) {
-      await this.usersService.updatePassword(
-        existing._id.toString(),
-        passwordHash,
-      );
-    }
+    const user = await this.usersService.createUser({
+      email,
+      passwordHash,
+      role: 'user',
+    });
 
     const userId = user._id.toString();
     const verifyToken = await this.createVerifyToken({
@@ -147,7 +139,7 @@ export class AuthService {
     }
 
     const session = await this.userSessionModel
-      .findOne({ userId: payload.sub })
+      .findOne({ userId: this.toObjectId(payload.sub) })
       .lean()
       .exec();
 
@@ -181,7 +173,9 @@ export class AuthService {
   }
 
   async logout(userId: string): Promise<{ key: string }> {
-    await this.userSessionModel.deleteOne({ userId }).exec();
+    await this.userSessionModel
+      .deleteOne({ userId: this.toObjectId(userId) })
+      .exec();
     return { key: 'AUTH_LOGOUT_SUCCESS' };
   }
 
@@ -309,9 +303,7 @@ export class AuthService {
     );
 
     // Force re-login after password reset by invalidating active session.
-    await this.userSessionModel
-      .deleteOne({ userId: user._id.toString() })
-      .exec();
+    await this.userSessionModel.deleteOne({ userId: user._id }).exec();
 
     return { key: 'AUTH_PASSWORD_RESET_SUCCESS' };
   }
@@ -364,7 +356,7 @@ export class AuthService {
     const refreshTokenHash = await bcrypt.hash(refreshToken, 12);
 
     await this.userSessionModel.updateOne(
-      { userId },
+      { userId: this.toObjectId(userId) },
       {
         $set: {
           refreshTokenHash,
@@ -375,5 +367,19 @@ export class AuthService {
       },
       { upsert: true },
     );
+  }
+
+  private toObjectId(id: string): Types.ObjectId {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new AppException(
+        'VALIDATION_INVALID_OBJECT_ID',
+        HttpStatus.BAD_REQUEST,
+        {
+          field: 'id',
+          value: id,
+        },
+      );
+    }
+    return new Types.ObjectId(id);
   }
 }

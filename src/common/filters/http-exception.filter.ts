@@ -43,8 +43,8 @@ export class HttpExceptionFilter implements ExceptionFilter {
     }
 
     response.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
-      key: 'COMMON_BAD_REQUEST',
-      message: this.i18nService.t('COMMON_BAD_REQUEST', lang),
+      key: 'COMMON_INTERNAL_ERROR',
+      message: this.i18nService.t('COMMON_INTERNAL_ERROR', lang),
     });
   }
 }

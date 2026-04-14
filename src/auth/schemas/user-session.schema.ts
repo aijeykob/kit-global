@@ -1,5 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { HydratedDocument } from 'mongoose';
+import { HydratedDocument, Types } from 'mongoose';
+import { User } from '../../users/schemas/user.schema';
 
 export type UserSessionDocument = HydratedDocument<UserSession>;
 
@@ -8,8 +9,8 @@ export type UserSessionDocument = HydratedDocument<UserSession>;
   collection: 'user_sessions',
 })
 export class UserSession {
-  @Prop({ required: true, unique: true, index: true })
-  userId: string;
+  @Prop({ type: Types.ObjectId, ref: User.name, required: true, unique: true, index: true })
+  userId: Types.ObjectId;
 
   @Prop({ required: true })
   refreshTokenHash: string;
